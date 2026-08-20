@@ -161,7 +161,7 @@ const lootCoreBackend = (): Plugin => ({
   name: 'loot-core-backend',
   configureServer(server) {
     const child: ChildProcess = spawn(
-      'yarn',
+      process.platform === 'win32' ? 'yarn.cmd' : 'yarn',
       [
         'vite',
         'build',
@@ -171,7 +171,11 @@ const lootCoreBackend = (): Plugin => ({
         'development',
         '--watch',
       ],
-      { cwd: lootCoreRoot, stdio: 'inherit' },
+      {
+        cwd: lootCoreRoot,
+        stdio: 'inherit',
+        shell: process.platform === 'win32',
+      },
     );
     child.on('error', err => {
       server.config.logger.error(

@@ -4,6 +4,7 @@ import type { KeyboardEvent } from 'react';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
 import type {
   CategoryEntity,
@@ -19,8 +20,11 @@ import { useLocalPref } from '#hooks/useLocalPref';
 import { BudgetCategories } from './BudgetCategories';
 import { BudgetSummaries } from './BudgetSummaries';
 import { BudgetTotals } from './BudgetTotals';
-import { MonthsProvider } from './MonthsContext';
+import { fillsBudgetPage } from './budgetViewMode';
+import { getValidMonthBounds, MonthsProvider } from './MonthsContext';
 import type { MonthBounds } from './MonthsContext';
+import { getEditableBudgetCategoryIds, moveBudgetCell } from './moveBudgetCell';
+import { useBudgetViewMode } from './useBudgetViewMode';
 import {
   findSortDown,
   findSortUp,
@@ -86,9 +90,24 @@ export function BudgetTable(props: BudgetTableProps) {
   );
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
+  const [viewMode] = useBudgetViewMode();
+  const fillPage = fillsBudgetPage(viewMode);
   const [editing, setEditing] = useState<{ id: string; cell: string } | null>(
     null,
   );
+  const skipEditClearRef = useRef(false);
+
+  const months = useMemo(() => {
+    const endMonth = monthUtils.addMonths(startMonth, numMonths - 1);
+    const bounds = getValidMonthBounds(monthBounds, startMonth, endMonth);
+    return monthUtils.rangeInclusive(bounds.start ?? startMonth, bounds.end);
+  }, [startMonth, numMonths, monthBounds]);
+
+  const editableCategoryIds = getEditableBudgetCategoryIds(categoryGroups, {
+    collapsedGroupIds,
+    showHiddenCategories: !!showHiddenCategories,
+    includeIncome: type === 'tracking',
+  });
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -102,8 +121,18 @@ export function BudgetTable(props: BudgetTableProps) {
     }
   }, []);
 
-  const onEditMonth = (id: string, month: string) => {
-    setEditing(id ? { id, cell: month } : null);
+  const onEditMonth = (id: string | null, month?: string) => {
+    if (id && month) {
+      setEditing({ id, cell: month });
+      return;
+    }
+
+    if (skipEditClearRef.current) {
+      skipEditClearRef.current = false;
+      return;
+    }
+
+    setEditing(null);
   };
 
   const onEditName = (id: string) => {
@@ -164,52 +193,65 @@ export function BudgetTable(props: BudgetTableProps) {
   };
 
   const moveVertically = (dir: 1 | -1) => {
-    const flattened = categoryGroups.reduce(
-      (all, group) => {
-        if (collapsedGroupIds.includes(group.id)) {
-          return all.concat({ id: group.id, isGroup: true });
-        }
-        return all.concat([
-          { id: group.id, isGroup: true },
-          ...(group?.categories || []),
-        ]);
-      },
-      [] as Array<
-        { id: CategoryGroupEntity['id']; isGroup: boolean } | CategoryEntity
-      >,
-    );
-
-    if (editing) {
-      const idx = flattened.findIndex(item => item.id === editing.id);
-      let nextIdx = idx + dir;
-
-      while (nextIdx >= 0 && nextIdx < flattened.length) {
-        const next = flattened[nextIdx];
-
-        if ('isGroup' in next && next.isGroup) {
-          nextIdx += dir;
-          continue;
-        } else if (
-          type === 'tracking' ||
-          ('is_income' in next && !next.is_income)
-        ) {
-          onEditMonth(next.id, editing.cell);
-          return;
-        } else {
-          break;
-        }
-      }
-    }
+    moveEditingCell(dir === 1 ? 'down' : 'up');
   };
 
+  function moveEditingCell(direction: 'up' | 'down' | 'left' | 'right') {
+    if (!editing || editing.cell === 'name') {
+      return;
+    }
+
+    const next = moveBudgetCell(
+      { categoryId: editing.id, month: editing.cell },
+      direction,
+      months,
+      editableCategoryIds,
+    );
+
+    if (next.categoryId === editing.id && next.month === editing.cell) {
+      return;
+    }
+
+    skipEditClearRef.current = true;
+    setEditing({ id: next.categoryId, cell: next.month });
+  }
+
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!editing) {
-      return null;
+    if (!editing || editing.cell === 'name') {
+      return;
+    }
+
+    if (e.altKey || e.ctrlKey || e.metaKey) {
+      return;
     }
 
     if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
       moveVertically(e.shiftKey ? -1 : 1);
+      return;
+    }
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      moveEditingCell('up');
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      moveEditingCell('down');
+      return;
+    }
+
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      moveEditingCell('left');
+      return;
+    }
+
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      moveEditingCell('right');
     }
   };
 
@@ -266,10 +308,8 @@ export function BudgetTable(props: BudgetTableProps) {
           flexDirection: 'row',
           overflow: 'hidden',
           flexShrink: 0,
-          // This is necessary to align with the table because the
-          // table has this padding to allow the shadow to show
-          paddingLeft: 5,
-          paddingRight: 5 + getScrollbarWidth(),
+          paddingLeft: fillPage ? 0 : 5,
+          paddingRight: (fillPage ? 0 : 5) + getScrollbarWidth(),
         }}
       >
         <View style={{ width: 200 + 100 * categoryExpandedState }} />
@@ -301,8 +341,8 @@ export function BudgetTable(props: BudgetTableProps) {
             overflowY: 'scroll',
             overflowAnchor: 'none',
             flex: 1,
-            paddingLeft: 5,
-            paddingRight: 5,
+            paddingLeft: fillPage ? 0 : 5,
+            paddingRight: fillPage ? 0 : 5,
           }}
         >
           <View

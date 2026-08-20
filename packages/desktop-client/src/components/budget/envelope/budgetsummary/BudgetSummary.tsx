@@ -8,13 +8,15 @@ import {
   SvgArrowButtonUp1,
 } from '@actual-app/components/icons/v2';
 import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
 
+import { getBudgetSummaryContainerStyle } from '#components/budget/budgetSummaryStyle';
+import { fillsBudgetPage } from '#components/budget/budgetViewMode';
 import { useEnvelopeBudget } from '#components/budget/envelope/EnvelopeBudgetContext';
+import { useBudgetViewMode } from '#components/budget/useBudgetViewMode';
 import { NotesButton } from '#components/NotesButton';
 import { useLocale } from '#hooks/useLocale';
 import { SheetNameProvider } from '#hooks/useSheetName';
@@ -60,47 +62,45 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
 
   const displayMonth = monthUtils.format(month, "MMMM ''yy", locale);
   const { t } = useTranslation();
+  const [viewMode] = useBudgetViewMode();
+  const compact = fillsBudgetPage(viewMode);
 
   return (
     <View
       data-testid="budget-summary"
       data-month={month}
-      style={{
-        backgroundColor:
-          month === currentMonth
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
-        boxShadow: styles.cardShadow,
-        borderRadius: 6,
-        marginLeft: 0,
-        marginRight: 0,
-        marginTop: 5,
-        flex: 1,
-        cursor: 'default',
-        marginBottom: 5,
-        overflow: 'hidden',
-        '& .hover-visible': {
-          opacity: 0,
-          transition: 'opacity .25s',
-        },
-        '&:hover .hover-visible': {
-          opacity: 1,
-        },
-      }}
+      style={getBudgetSummaryContainerStyle({
+        isCurrentMonth: month === currentMonth,
+        compact,
+      })}
     >
       <SheetNameProvider name={monthUtils.sheetForMonth(month)}>
         <View
-          style={{
-            padding: '0 13px',
-            ...(collapsed ? { margin: '10px 0' } : { marginTop: 16 }),
-          }}
+          style={
+            compact
+              ? {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  padding: '4px 8px',
+                  gap: 4,
+                  minHeight: 36,
+                }
+              : {
+                  padding: '0 13px',
+                  ...(collapsed ? { margin: '10px 0' } : { marginTop: 16 }),
+                }
+          }
         >
           <View
-            style={{
-              position: 'absolute',
-              left: 10,
-              top: 0,
-            }}
+            style={
+              compact
+                ? { flexShrink: 0 }
+                : {
+                    position: 'absolute',
+                    left: 10,
+                    top: 0,
+                  }
+            }
           >
             <Button
               variant="bare"
@@ -123,27 +123,53 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
 
           <div
             className={css([
-              {
-                textAlign: 'center',
-                marginTop: 3,
-                fontSize: 18,
-                fontWeight: 500,
-                textDecorationSkip: 'ink',
-              },
-              currentMonth === month && { fontWeight: 'bold' },
+              compact
+                ? {
+                    flex: 1,
+                    minWidth: 0,
+                    fontSize: 13,
+                    fontWeight: currentMonth === month ? 600 : 500,
+                    textDecorationSkip: 'ink',
+                  }
+                : {
+                    textAlign: 'center',
+                    marginTop: 3,
+                    fontSize: 18,
+                    fontWeight: 500,
+                    textDecorationSkip: 'ink',
+                  },
+              !compact && currentMonth === month && { fontWeight: 'bold' },
             ])}
           >
-            {monthUtils.format(month, 'MMMM', locale)}
+            {monthUtils.format(month, compact ? 'MMM' : 'MMMM', locale)}
           </div>
 
+          {compact && (
+            <ToBudget
+              prevMonthName={prevMonthName}
+              month={month}
+              onBudgetAction={onBudgetAction}
+              isCollapsed
+              compact
+            />
+          )}
+
           <View
-            style={{
-              position: 'absolute',
-              right: 10,
-              top: 0,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
+            style={
+              compact
+                ? {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    flexShrink: 0,
+                  }
+                : {
+                    position: 'absolute',
+                    right: 10,
+                    top: 0,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }
+            }
           >
             <View>
               <NotesButton
@@ -248,7 +274,19 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
           </View>
         </View>
 
-        {collapsed ? (
+        {compact ? (
+          !collapsed && (
+            <TotalsList
+              prevMonthName={prevMonthName}
+              style={{
+                padding: '5px 0',
+                backgroundColor: theme.budgetHeaderCurrentMonth,
+                borderTopWidth: 1,
+                borderColor: theme.tableBorder,
+              }}
+            />
+          )
+        ) : collapsed ? (
           <View
             style={{
               alignItems: 'center',

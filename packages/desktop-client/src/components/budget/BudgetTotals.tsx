@@ -16,7 +16,9 @@ import { View } from '@actual-app/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
+import { fillsBudgetPage } from './budgetViewMode';
 import { RenderMonths } from './RenderMonths';
+import { useBudgetViewMode } from './useBudgetViewMode';
 import { getScrollbarWidth } from './util';
 
 import { useBudgetComponents } from '.';
@@ -33,6 +35,8 @@ export const BudgetTotals = memo(function BudgetTotals({
   collapseAllCategories,
 }: BudgetTotalsProps) {
   const { t } = useTranslation();
+  const [viewMode] = useBudgetViewMode();
+  const fillPage = fillsBudgetPage(viewMode);
   const [categoryExpandedStatePref, setCategoryExpandedStatePref] =
     useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
@@ -63,13 +67,13 @@ export const BudgetTotals = memo(function BudgetTotals({
     <View
       data-testid="budget-totals"
       style={{
-        backgroundColor: theme.budgetCurrentMonth, //use budget colors, not generic table colors
+        backgroundColor: theme.budgetCurrentMonth,
         flexDirection: 'row',
         flexShrink: 0,
-        boxShadow: styles.cardShadow,
-        marginLeft: 5,
-        marginRight: 5 + getScrollbarWidth(),
-        borderRadius: '4px 4px 0 0',
+        boxShadow: fillPage ? undefined : styles.cardShadow,
+        marginLeft: fillPage ? 0 : 5,
+        marginRight: fillPage ? getScrollbarWidth() : 5 + getScrollbarWidth(),
+        borderRadius: fillPage ? 0 : '4px 4px 0 0',
         borderBottom: '1px solid ' + theme.tableBorder,
         '& .hover-visible': {
           opacity: 0,

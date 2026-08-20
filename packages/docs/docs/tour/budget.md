@@ -18,8 +18,8 @@ Based on this, you can then choose which months to show:
 
 The top bar has two views of the same budget:
 
-- **Spreadsheet** shows Budgeted, Spent, and Balance across one or more months. This is the default, and it is the view to use when you are assigning money.
-- **Available** shows one month at a time, with each category's leftover balance as the main number and spent as secondary text. Use this for a mid-week check of what you can still spend. Switch back to Spreadsheet to change budgeted amounts.
+- **Spreadsheet** shows Budgeted, Spent, and Balance across one or more months. This is the default, and it is the view to use when you are assigning money. The table fills the page, with a compact month bar (month name and To Budget) above the grid. Click a budgeted amount and use the arrow keys to move between cells. Hold Alt and press the left or right arrow to change which months are shown.
+- **Available** shows one month at a time, with each category's leftover balance as the main number and spent as secondary text. Use this for a mid-week check of what you can still spend. Switch back to Spreadsheet to change budgeted amounts. In this view, the left and right arrow keys still move between months.
 
 Your choice is remembered on this device.
 
@@ -33,9 +33,11 @@ If the month you are looking at has problems, a strip appears above the budget t
 
 The strip is hidden when there is nothing to fix. If more than one month is visible, it follows the current month when that month is on screen; otherwise it follows the leftmost month, and the month name is shown so you can tell which month it refers to.
 
-## The Month header
+## The Month Header
 
-At the top of each month, you have a couple of choices in the user interface.
+In **Spreadsheet** view, each month has a compact bar: the month name, To Budget (or Saved, in tracking budgets), a note, and a menu. Hover the bar and click the chevron to show extra totals underneath.
+
+In **Available** view, the month header is a larger card. The screenshots below show that card:
 
 - Clicking on the note icon lets you add a note. Actual fully supports Markdown and the note will be rendered according to your Markdown when the cursor is hovering over the note.
 - You can minimize the header by clicking on the chevrons (seen in the yellow box).

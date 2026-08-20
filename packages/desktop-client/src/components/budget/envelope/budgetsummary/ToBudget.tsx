@@ -21,6 +21,7 @@ type ToBudgetProps = {
   style?: CSSProperties;
   amountStyle?: CSSProperties;
   isCollapsed?: boolean;
+  compact?: boolean;
 };
 export function ToBudget({
   month,
@@ -29,6 +30,7 @@ export function ToBudget({
   style,
   amountStyle,
   isCollapsed = false,
+  compact = false,
 }: ToBudgetProps) {
   const [menuStep, _setMenuStep] = useState<string>('actions');
   const triggerRef = useRef(null);
@@ -79,6 +81,7 @@ export function ToBudget({
           style={style}
           amountStyle={amountStyle}
           isTotalsListTooltipDisabled={!isCollapsed || menuOpen}
+          compact={compact}
           onContextMenu={handleContextMenu}
         />
       </View>

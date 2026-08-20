@@ -217,6 +217,26 @@ export function KeyboardShortcutModal() {
             description: t('Move up to next category'),
           },
           {
+            id: 'budget-cell-up',
+            shortcut: '↑',
+            description: t('Move to the budgeted cell above'),
+          },
+          {
+            id: 'budget-cell-down',
+            shortcut: '↓',
+            description: t('Move to the budgeted cell below'),
+          },
+          {
+            id: 'budget-cell-left',
+            shortcut: '←',
+            description: t('Move to the previous month while editing'),
+          },
+          {
+            id: 'budget-cell-right',
+            shortcut: '→',
+            description: t('Move to the next month while editing'),
+          },
+          {
             id: 'current-month',
             shortcut: '0',
             style: {
@@ -225,14 +245,26 @@ export function KeyboardShortcutModal() {
             description: t('View current month'),
           },
           {
+            id: 'view-previous-month-spreadsheet',
+            shortcut: '←',
+            meta: 'Alt',
+            description: t('View the previous month in Spreadsheet view'),
+          },
+          {
+            id: 'view-next-month-spreadsheet',
+            shortcut: '→',
+            meta: 'Alt',
+            description: t('View the next month in Spreadsheet view'),
+          },
+          {
             id: 'view-previous-month',
             shortcut: '←',
-            description: t('View previous month'),
+            description: t('View the previous month in Available view'),
           },
           {
             id: 'view-next-month',
             shortcut: '→',
-            description: t('View next month'),
+            description: t('View the next month in Available view'),
           },
           ...(isGoalTemplatesEnabled
             ? [

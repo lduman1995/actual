@@ -20,8 +20,9 @@ import { trackingBudget } from '#spreadsheet/bindings';
 type SavedProps = {
   projected: boolean;
   style?: CSSProperties;
+  compact?: boolean;
 };
-export function Saved({ projected, style }: SavedProps) {
+export function Saved({ projected, style, compact = false }: SavedProps) {
   const { t } = useTranslation();
   const budgetedSaved =
     useTrackingSheetValue(trackingBudget.totalBudgetedSaved) || 0;
@@ -31,60 +32,95 @@ export function Saved({ projected, style }: SavedProps) {
   const isNegative = saved < 0;
   const diff = totalSaved - budgetedSaved;
 
-  return (
-    <View style={{ alignItems: 'center', fontSize: 14, ...style }}>
-      {projected ? (
-        <Text style={{ color: theme.pageTextLight }}>
-          <Trans>Projected savings:</Trans>
-        </Text>
-      ) : (
-        <View style={{ color: theme.pageTextLight }}>
-          {isNegative ? t('Overspent:') : t('Saved:')}
-        </View>
-      )}
+  const label = projected
+    ? t('Projected savings:')
+    : isNegative
+      ? t('Overspent:')
+      : t('Saved:');
 
-      <Tooltip
-        style={{ ...styles.tooltip, fontSize: 14, padding: 10 }}
-        content={
-          <>
-            <AlignedText
-              left={t('Projected savings:')}
-              right={
-                <FinancialText style={makeAmountFullStyle(budgetedSaved)}>
-                  {format(budgetedSaved, 'financial-with-sign')}
-                </FinancialText>
-              }
-            />
-            <AlignedText
-              left={t('Difference:')}
-              right={
-                <FinancialText style={makeAmountFullStyle(diff)}>
-                  {format(diff, 'financial-with-sign')}
-                </FinancialText>
-              }
-            />
-          </>
-        }
-        placement="bottom"
-        triggerProps={{
-          isDisabled: Boolean(projected),
-        }}
-      >
-        <View
-          className={css({
-            fontSize: 25,
-            color: projected
-              ? theme.templateNumberUnderFunded
-              : isNegative
-                ? theme.budgetNumberNegative
-                : theme.templateNumberFunded,
-          })}
-        >
-          <PrivacyFilter>
-            <FinancialText>{format(saved, 'financial')}</FinancialText>
-          </PrivacyFilter>
+  return (
+    <View
+      style={{
+        alignItems: compact ? 'flex-end' : 'center',
+        fontSize: compact ? 13 : 14,
+        ...style,
+      }}
+    >
+      {compact ? (
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text style={{ color: theme.pageTextSubdued }}>{label}</Text>
+          <View
+            className={css({
+              fontSize: 15,
+              fontWeight: 500,
+              color: projected
+                ? theme.templateNumberUnderFunded
+                : isNegative
+                  ? theme.budgetNumberNegative
+                  : theme.templateNumberFunded,
+            })}
+          >
+            <PrivacyFilter>
+              <FinancialText>{format(saved, 'financial')}</FinancialText>
+            </PrivacyFilter>
+          </View>
         </View>
-      </Tooltip>
+      ) : (
+        <>
+          {projected ? (
+            <Text style={{ color: theme.pageTextLight }}>
+              <Trans>Projected savings:</Trans>
+            </Text>
+          ) : (
+            <View style={{ color: theme.pageTextLight }}>
+              {isNegative ? t('Overspent:') : t('Saved:')}
+            </View>
+          )}
+
+          <Tooltip
+            style={{ ...styles.tooltip, fontSize: 14, padding: 10 }}
+            content={
+              <>
+                <AlignedText
+                  left={t('Projected savings:')}
+                  right={
+                    <FinancialText style={makeAmountFullStyle(budgetedSaved)}>
+                      {format(budgetedSaved, 'financial-with-sign')}
+                    </FinancialText>
+                  }
+                />
+                <AlignedText
+                  left={t('Difference:')}
+                  right={
+                    <FinancialText style={makeAmountFullStyle(diff)}>
+                      {format(diff, 'financial-with-sign')}
+                    </FinancialText>
+                  }
+                />
+              </>
+            }
+            placement="bottom"
+            triggerProps={{
+              isDisabled: Boolean(projected),
+            }}
+          >
+            <View
+              className={css({
+                fontSize: 25,
+                color: projected
+                  ? theme.templateNumberUnderFunded
+                  : isNegative
+                    ? theme.budgetNumberNegative
+                    : theme.templateNumberFunded,
+              })}
+            >
+              <PrivacyFilter>
+                <FinancialText>{format(saved, 'financial')}</FinancialText>
+              </PrivacyFilter>
+            </View>
+          </Tooltip>
+        </>
+      )}
     </View>
   );
 }

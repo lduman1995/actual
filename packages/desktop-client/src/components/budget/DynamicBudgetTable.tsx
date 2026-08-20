@@ -17,8 +17,9 @@ import { BudgetPageHeader } from './BudgetPageHeader';
 import { BudgetStatusStrip } from './BudgetStatusStrip';
 import { BudgetTable } from './BudgetTable';
 import {
-  getBudgetMonthColumnWidth,
+  fillsBudgetPage,
   getBudgetMonthsToShow,
+  getBudgetTableMaxWidth,
 } from './budgetViewMode';
 import {
   CATEGORY_INSPECTOR_WIDTH,
@@ -73,19 +74,15 @@ const DynamicBudgetTable = ({
     null,
   );
 
+  const categoryWidth = 200 + 100 * categoryExpandedState;
   const tableAreaWidth = inspector ? width - CATEGORY_INSPECTOR_WIDTH : width;
-  const numPossible = getNumPossibleMonths(
-    tableAreaWidth,
-    200 + 100 * categoryExpandedState,
-  );
+  const numPossible = getNumPossibleMonths(tableAreaWidth, categoryWidth);
   const numMonths = getBudgetMonthsToShow(
     viewMode,
     Math.min(numPossible, maxMonths),
   );
-  const maxWidth =
-    200 +
-    100 * categoryExpandedState +
-    getBudgetMonthColumnWidth(viewMode) * numMonths;
+  const fillPage = fillsBudgetPage(viewMode);
+  const maxWidth = getBudgetTableMaxWidth(viewMode, categoryWidth, numMonths);
 
   useEffect(() => {
     setDisplayMax(numPossible);
@@ -115,11 +112,35 @@ const DynamicBudgetTable = ({
     {
       preventDefault: true,
       scopes: ['app'],
+      enabled: !fillPage,
+    },
+    [_onMonthSelect, startMonth, fillPage],
+  );
+  useHotkeys(
+    'right',
+    () => {
+      _onMonthSelect(monthUtils.nextMonth(startMonth));
+    },
+    {
+      preventDefault: true,
+      scopes: ['app'],
+      enabled: !fillPage,
+    },
+    [_onMonthSelect, startMonth, fillPage],
+  );
+  useHotkeys(
+    'alt+left',
+    () => {
+      _onMonthSelect(monthUtils.prevMonth(startMonth));
+    },
+    {
+      preventDefault: true,
+      scopes: ['app'],
     },
     [_onMonthSelect, startMonth],
   );
   useHotkeys(
-    'right',
+    'alt+right',
     () => {
       _onMonthSelect(monthUtils.nextMonth(startMonth));
     },
@@ -202,7 +223,7 @@ const DynamicBudgetTable = ({
           flex: 1,
           minWidth: 0,
           height: '100%',
-          alignItems: 'center',
+          alignItems: fillPage ? 'stretch' : 'center',
         }}
       >
         <View style={{ width: '100%', maxWidth, height: '100%' }}>

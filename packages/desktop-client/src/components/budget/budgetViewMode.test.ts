@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  fillsBudgetPage,
   getAvailableStartMonth,
   getBudgetMonthColumnWidth,
   getBudgetMonthsToShow,
+  getBudgetTableMaxWidth,
   parseBudgetViewMode,
 } from './budgetViewMode';
 
@@ -33,6 +35,20 @@ describe('getBudgetMonthColumnWidth', () => {
   it('uses a narrower column in available mode', () => {
     expect(getBudgetMonthColumnWidth('available')).toBeLessThan(
       getBudgetMonthColumnWidth('spreadsheet'),
+    );
+  });
+});
+
+describe('getBudgetTableMaxWidth', () => {
+  it('lets spreadsheet mode fill the page', () => {
+    expect(fillsBudgetPage('spreadsheet')).toBe(true);
+    expect(getBudgetTableMaxWidth('spreadsheet', 200, 3)).toBeUndefined();
+  });
+
+  it('caps available mode to the month column width', () => {
+    expect(fillsBudgetPage('available')).toBe(false);
+    expect(getBudgetTableMaxWidth('available', 200, 1)).toBe(
+      200 + getBudgetMonthColumnWidth('available'),
     );
   });
 });

@@ -10,13 +10,15 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Popover } from '@actual-app/components/popover';
 import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
 
+import { getBudgetSummaryContainerStyle } from '#components/budget/budgetSummaryStyle';
+import { fillsBudgetPage } from '#components/budget/budgetViewMode';
 import { useTrackingBudget } from '#components/budget/tracking/TrackingBudgetContext';
+import { useBudgetViewMode } from '#components/budget/useBudgetViewMode';
 import { NotesButton } from '#components/NotesButton';
 import { useLocale } from '#hooks/useLocale';
 import { SheetNameProvider } from '#hooks/useSheetName';
@@ -57,47 +59,45 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
     : SvgArrowButtonUp1;
 
   const displayMonth = monthUtils.format(month, "MMMM ''yy", locale);
+  const [viewMode] = useBudgetViewMode();
+  const compact = fillsBudgetPage(viewMode);
 
   return (
     <View
       data-testid="budget-summary"
       data-month={month}
-      style={{
-        backgroundColor:
-          month === currentMonth
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
-        boxShadow: styles.cardShadow,
-        borderRadius: 6,
-        marginLeft: 0,
-        marginRight: 0,
-        marginTop: 5,
-        flex: 1,
-        cursor: 'default',
-        marginBottom: 5,
-        overflow: 'hidden',
-        '& .hover-visible': {
-          opacity: 0,
-          transition: 'opacity .25s',
-        },
-        '&:hover .hover-visible': {
-          opacity: 1,
-        },
-      }}
+      style={getBudgetSummaryContainerStyle({
+        isCurrentMonth: month === currentMonth,
+        compact,
+      })}
     >
       <SheetNameProvider name={monthUtils.sheetForMonth(month)}>
         <View
-          style={{
-            padding: '0 13px',
-            ...(collapsed ? { margin: '10px 0' } : { marginTop: 16 }),
-          }}
+          style={
+            compact
+              ? {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  padding: '4px 8px',
+                  gap: 4,
+                  minHeight: 36,
+                }
+              : {
+                  padding: '0 13px',
+                  ...(collapsed ? { margin: '10px 0' } : { marginTop: 16 }),
+                }
+          }
         >
           <View
-            style={{
-              position: 'absolute',
-              left: 10,
-              top: 0,
-            }}
+            style={
+              compact
+                ? { flexShrink: 0 }
+                : {
+                    position: 'absolute',
+                    left: 10,
+                    top: 0,
+                  }
+            }
           >
             <Button
               variant="bare"
@@ -119,25 +119,45 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           </View>
 
           <div
-            className={css({
-              textAlign: 'center',
-              marginTop: 3,
-              fontSize: 18,
-              fontWeight: 500,
-              textDecorationSkip: 'ink',
-            })}
+            className={css(
+              compact
+                ? {
+                    flex: 1,
+                    minWidth: 0,
+                    fontSize: 13,
+                    fontWeight: currentMonth === month ? 600 : 500,
+                    textDecorationSkip: 'ink',
+                  }
+                : {
+                    textAlign: 'center',
+                    marginTop: 3,
+                    fontSize: 18,
+                    fontWeight: 500,
+                    textDecorationSkip: 'ink',
+                  },
+            )}
           >
-            {monthUtils.format(month, 'MMMM', locale)}
+            {monthUtils.format(month, compact ? 'MMM' : 'MMMM', locale)}
           </div>
 
+          {compact && <Saved projected={month >= currentMonth} compact />}
+
           <View
-            style={{
-              position: 'absolute',
-              right: 10,
-              top: 0,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
+            style={
+              compact
+                ? {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    flexShrink: 0,
+                  }
+                : {
+                    position: 'absolute',
+                    right: 10,
+                    top: 0,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }
+            }
           >
             <View>
               <NotesButton
@@ -232,41 +252,61 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           </View>
         </View>
 
-        {!collapsed && (
-          <SpaceBetween
-            direction="vertical"
-            gap={10}
-            style={{
-              alignSelf: 'center',
-              alignItems: 'flex-start',
-              backgroundColor: theme.budgetHeaderCurrentMonth,
-              borderRadius: 4,
-              padding: '10px 15px',
-              marginTop: 13,
-            }}
-          >
-            <IncomeTotal />
-            <ExpenseTotal />
-          </SpaceBetween>
-        )}
-
-        {collapsed ? (
-          <View
-            style={{
-              alignItems: 'center',
-              padding: '10px 20px',
-              justifyContent: 'space-between',
-              backgroundColor: theme.budgetHeaderCurrentMonth,
-              borderTop: '1px solid ' + theme.tableBorder,
-            }}
-          >
-            <Saved projected={month >= currentMonth} />
-          </View>
+        {compact ? (
+          !collapsed && (
+            <SpaceBetween
+              direction="vertical"
+              gap={10}
+              style={{
+                alignSelf: 'center',
+                alignItems: 'flex-start',
+                backgroundColor: theme.budgetHeaderCurrentMonth,
+                padding: '8px 15px',
+              }}
+            >
+              <IncomeTotal />
+              <ExpenseTotal />
+            </SpaceBetween>
+          )
         ) : (
-          <Saved
-            projected={month >= currentMonth}
-            style={{ marginTop: 13, marginBottom: 20 }}
-          />
+          <>
+            {!collapsed && (
+              <SpaceBetween
+                direction="vertical"
+                gap={10}
+                style={{
+                  alignSelf: 'center',
+                  alignItems: 'flex-start',
+                  backgroundColor: theme.budgetHeaderCurrentMonth,
+                  borderRadius: 4,
+                  padding: '10px 15px',
+                  marginTop: 13,
+                }}
+              >
+                <IncomeTotal />
+                <ExpenseTotal />
+              </SpaceBetween>
+            )}
+
+            {collapsed ? (
+              <View
+                style={{
+                  alignItems: 'center',
+                  padding: '10px 20px',
+                  justifyContent: 'space-between',
+                  backgroundColor: theme.budgetHeaderCurrentMonth,
+                  borderTop: '1px solid ' + theme.tableBorder,
+                }}
+              >
+                <Saved projected={month >= currentMonth} />
+              </View>
+            ) : (
+              <Saved
+                projected={month >= currentMonth}
+                style={{ marginTop: 13, marginBottom: 20 }}
+              />
+            )}
+          </>
         )}
       </SheetNameProvider>
     </View>

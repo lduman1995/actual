@@ -14,12 +14,16 @@ import { css } from '@emotion/css';
 
 import { useResizeObserver } from '#hooks/useResizeObserver';
 
+import { fillsBudgetPage } from './budgetViewMode';
 import { MonthsContext } from './MonthsContext';
+import { useBudgetViewMode } from './useBudgetViewMode';
 
 import { useBudgetComponents } from '.';
 
 export function BudgetSummaries() {
   const { months } = useContext(MonthsContext);
+  const [viewMode] = useBudgetViewMode();
+  const compact = fillsBudgetPage(viewMode);
   const [firstMonth] = months;
 
   const [widthState, setWidthState] = useState(0);
@@ -76,10 +80,11 @@ export function BudgetSummaries() {
     <div
       className={css([
         { flex: 1, overflow: 'hidden' },
-        months.length === 1 && {
-          marginLeft: -4,
-          marginRight: -4,
-        },
+        months.length === 1 &&
+          !compact && {
+            marginLeft: -4,
+            marginRight: -4,
+          },
       ])}
       ref={containerRef}
     >
@@ -98,8 +103,8 @@ export function BudgetSummaries() {
               key={month}
               style={{
                 flex: `0 0 ${monthWidth}px`,
-                paddingLeft: 4,
-                paddingRight: 4,
+                paddingLeft: compact ? 0 : 4,
+                paddingRight: compact ? 0 : 4,
               }}
             >
               <SummaryComponent month={month} />

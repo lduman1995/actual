@@ -35,7 +35,7 @@ import { SheetNameProvider } from '#hooks/useSheetName';
 import { useSpreadsheet } from '#hooks/useSpreadsheet';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 
-import { getAvailableStartMonth } from './budgetViewMode';
+import { fillsBudgetPage, getAvailableStartMonth } from './budgetViewMode';
 import { AutoSizingBudgetTable } from './DynamicBudgetTable';
 import * as envelopeBudget from './envelope/EnvelopeBudgetComponents';
 import { EnvelopeBudgetProvider } from './envelope/EnvelopeBudgetContext';
@@ -271,8 +271,8 @@ export function Budget() {
       <View
         style={{
           ...styles.page,
-          paddingLeft: 8,
-          paddingRight: 8,
+          paddingLeft: fillsBudgetPage(viewMode) ? 0 : 8,
+          paddingRight: fillsBudgetPage(viewMode) ? 0 : 8,
           overflow: 'hidden',
         }}
       >

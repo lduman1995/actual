@@ -40,9 +40,9 @@ through the list of available commands. You can also quickly move to any of the 
 
 - <Key k="enter" /> while editing a budget amount will move to the next category.
 - <Key mod="shift" k="enter" /> Move to the previous budget category.
+- Arrow keys while editing a budget amount move to the next cell: up and down change category, left and right change month.
 - <Key k="0" /> (zero) View the current month.
-- <Key arrow="left" /> View the previous month.
-- <Key arrow="right" /> View the next month.
+- In Spreadsheet view, <Key mod="alt" arrow="left" /> and <Key mod="alt" arrow="right" /> move to the previous or next month. In Available view, <Key arrow="left" /> and <Key arrow="right" /> do the same.
 
 ### Account page shortcuts
 

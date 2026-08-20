@@ -352,9 +352,15 @@ function InputValue({
   }
 
   function onKeyDown(e) {
-    // Only enter and tab to escape (which allows the user to move
-    // around)
-    if (e.key !== 'Enter' && e.key !== 'Tab') {
+    // Enter, Tab, and arrows bubble so parent tables can move cells.
+    if (
+      e.key !== 'Enter' &&
+      e.key !== 'Tab' &&
+      e.key !== 'ArrowUp' &&
+      e.key !== 'ArrowDown' &&
+      e.key !== 'ArrowLeft' &&
+      e.key !== 'ArrowRight'
+    ) {
       e.stopPropagation();
     }
 

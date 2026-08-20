@@ -27,6 +27,7 @@ type ToBudgetAmountProps = {
   onClick: () => void;
   onContextMenu?: MouseEventHandler;
   isTotalsListTooltipDisabled?: boolean;
+  compact?: boolean;
 };
 
 export function ToBudgetAmount({
@@ -36,6 +37,7 @@ export function ToBudgetAmount({
   onClick,
   isTotalsListTooltipDisabled = false,
   onContextMenu,
+  compact = false,
 }: ToBudgetAmountProps) {
   const { t } = useTranslation();
   const sheetName = useEnvelopeSheetName(envelopeBudget.toBudget);
@@ -54,61 +56,115 @@ export function ToBudgetAmount({
   const isNegative = num < 0;
   const isPositive = num > 0;
 
+  const label = isNegative ? t('Overbudgeted:') : t('To Budget:');
+  const amountColor = isPositive
+    ? theme.toBudgetPositive
+    : isNegative
+      ? theme.toBudgetNegative
+      : theme.toBudgetZero;
+
   return (
-    <View style={{ alignItems: 'center', ...style }}>
-      <Block>{isNegative ? t('Overbudgeted:') : t('To Budget:')}</Block>
-      <View>
-        <Tooltip
-          content={
-            <TotalsList
-              prevMonthName={prevMonthName}
-              style={{
-                padding: 7,
-              }}
-            />
-          }
-          placement="bottom"
-          offset={3}
-          triggerProps={{ isDisabled: isTotalsListTooltipDisabled }}
+    <View
+      style={{
+        alignItems: compact ? 'flex-end' : 'center',
+        ...style,
+      }}
+    >
+      {compact ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            gap: 6,
+          }}
         >
-          <PrivacyFilter
-            style={{
-              textAlign: 'center',
-            }}
+          <Block style={{ fontSize: 13, color: theme.pageTextSubdued }}>
+            {label}
+          </Block>
+          <Tooltip
+            content={
+              <TotalsList
+                prevMonthName={prevMonthName}
+                style={{
+                  padding: 7,
+                }}
+              />
+            }
+            placement="bottom"
+            offset={3}
+            triggerProps={{ isDisabled: isTotalsListTooltipDisabled }}
           >
-            <Block
-              onClick={onClick}
-              onContextMenu={onContextMenu}
-              data-cellname={sheetName}
-              className={css([
-                styles.veryLargeText,
-                {
-                  fontWeight: 400,
+            <PrivacyFilter>
+              <Block
+                onClick={onClick}
+                onContextMenu={onContextMenu}
+                data-cellname={sheetName}
+                className={css({
+                  fontSize: 15,
+                  fontWeight: 500,
                   userSelect: 'none',
                   cursor: 'pointer',
-                  color: isPositive
-                    ? theme.toBudgetPositive
-                    : isNegative
-                      ? theme.toBudgetNegative
-                      : theme.toBudgetZero,
-                  marginBottom: -1,
+                  color: amountColor,
                   borderBottom: '1px solid transparent',
                   ':hover': {
-                    borderColor: isPositive
-                      ? theme.toBudgetPositive
-                      : isNegative
-                        ? theme.toBudgetNegative
-                        : theme.toBudgetZero,
+                    borderColor: amountColor,
                   },
-                },
-                amountStyle,
-              ])}
+                })}
+              >
+                <FinancialText>{format(num, 'financial')}</FinancialText>
+              </Block>
+            </PrivacyFilter>
+          </Tooltip>
+        </View>
+      ) : (
+        <>
+          <Block>{label}</Block>
+          <View>
+            <Tooltip
+              content={
+                <TotalsList
+                  prevMonthName={prevMonthName}
+                  style={{
+                    padding: 7,
+                  }}
+                />
+              }
+              placement="bottom"
+              offset={3}
+              triggerProps={{ isDisabled: isTotalsListTooltipDisabled }}
             >
-              <FinancialText>{format(num, 'financial')}</FinancialText>
-            </Block>
-          </PrivacyFilter>
-        </Tooltip>
-      </View>
+              <PrivacyFilter
+                style={{
+                  textAlign: 'center',
+                }}
+              >
+                <Block
+                  onClick={onClick}
+                  onContextMenu={onContextMenu}
+                  data-cellname={sheetName}
+                  className={css([
+                    styles.veryLargeText,
+                    {
+                      fontWeight: 400,
+                      userSelect: 'none',
+                      cursor: 'pointer',
+                      color: amountColor,
+                      marginBottom: -1,
+                      borderBottom: '1px solid transparent',
+                      ':hover': {
+                        borderColor: amountColor,
+                      },
+                    },
+                    amountStyle,
+                  ])}
+                >
+                  <FinancialText>{format(num, 'financial')}</FinancialText>
+                </Block>
+              </PrivacyFilter>
+            </Tooltip>
+          </View>
+        </>
+      )}
     </View>
   );
 }

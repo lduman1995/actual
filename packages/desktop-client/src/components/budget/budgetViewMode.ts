@@ -32,6 +32,22 @@ export function getBudgetMonthColumnWidth(viewMode: BudgetViewMode): number {
   return SPREADSHEET_MONTH_COLUMN_WIDTH;
 }
 
+export function fillsBudgetPage(viewMode: BudgetViewMode): boolean {
+  return viewMode === 'spreadsheet';
+}
+
+export function getBudgetTableMaxWidth(
+  viewMode: BudgetViewMode,
+  categoryWidth: number,
+  numMonths: number,
+): number | undefined {
+  if (fillsBudgetPage(viewMode)) {
+    return undefined;
+  }
+
+  return categoryWidth + getBudgetMonthColumnWidth(viewMode) * numMonths;
+}
+
 export function getAvailableStartMonth(
   currentMonth: string,
   bounds: { start: string; end: string },

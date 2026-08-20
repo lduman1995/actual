@@ -130,6 +130,7 @@ export function Overview({ dashboard }: OverviewProps) {
     useReports();
 
   const sankeyFeatureFlag = useFeatureFlag('sankeyReport');
+  const gristPlaygroundEnabled = useFeatureFlag('gristPlayground');
 
   const customReportMap = useMemo(
     () => new Map(customReports.map(report => [report.id, report])),
@@ -539,6 +540,12 @@ export function Overview({ dashboard }: OverviewProps) {
                       marginRight: 7,
                     }}
                   />
+
+                  {gristPlaygroundEnabled && (
+                    <Button onPress={() => navigate('/reports/grist')}>
+                      <Trans>Grist playground</Trans>
+                    </Button>
+                  )}
 
                   <DialogTrigger>
                     <Button variant="primary" isDisabled={isImporting}>

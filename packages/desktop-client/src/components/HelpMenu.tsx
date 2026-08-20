@@ -20,6 +20,8 @@ const getPageDocs = (page: string) => {
   switch (page) {
     case '/budget':
       return 'https://actualbudget.org/docs/getting-started/envelope-budgeting';
+    case '/reports/grist':
+      return 'https://actualbudget.org/docs/experimental/grist-playground';
     case '/reports':
       return 'https://actualbudget.org/docs/reports/';
     case '/schedules':

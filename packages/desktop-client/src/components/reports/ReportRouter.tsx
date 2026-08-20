@@ -13,6 +13,7 @@ import { CashFlow } from './reports/CashFlow';
 import { Crossover } from './reports/Crossover';
 import { CustomReport } from './reports/CustomReport';
 import { Formula } from './reports/Formula';
+import { GristPlayground } from './reports/GristPlayground';
 import { MonteCarlo } from './reports/monte-carlo/MonteCarlo';
 import { NetWorth } from './reports/NetWorth';
 import { Sankey } from './reports/Sankey';
@@ -37,6 +38,7 @@ export function ReportRouter() {
   const budgetAnalysisReportEnabled = useFeatureFlag('budgetAnalysisReport');
   const sankeyReportEnabled = useFeatureFlag('sankeyReport');
   const monteCarloReportEnabled = useFeatureFlag('monteCarloReport');
+  const gristPlaygroundEnabled = useFeatureFlag('gristPlayground');
 
   return (
     <Routes>
@@ -265,6 +267,16 @@ export function ReportRouter() {
             }
           />
         </>
+      )}
+      {gristPlaygroundEnabled && (
+        <Route
+          path="/grist"
+          element={
+            <ReportBoundary>
+              <GristPlayground />
+            </ReportBoundary>
+          }
+        />
       )}
     </Routes>
   );

@@ -25,6 +25,7 @@ import { Command } from 'cmdk';
 
 import { useAccounts } from '#hooks/useAccounts';
 import { useDashboardPages } from '#hooks/useDashboardPages';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useModalState } from '#hooks/useModalState';
 import { useNavigate } from '#hooks/useNavigate';
@@ -100,6 +101,7 @@ export function CommandBar() {
   const [budgetName] = useMetadataPref('budgetName');
   const { modalStack } = useModalState();
   const { startTour } = useTour();
+  const gristPlaygroundEnabled = useFeatureFlag('gristPlayground');
 
   const navigationItems = useMemo(
     () => [
@@ -110,6 +112,16 @@ export function CommandBar() {
         path: '/reports',
         Icon: SvgReports,
       },
+      ...(gristPlaygroundEnabled
+        ? [
+            {
+              id: 'grist-playground',
+              name: t('Grist playground'),
+              path: '/reports/grist',
+              Icon: SvgReports,
+            },
+          ]
+        : []),
       {
         id: 'schedules',
         name: t('Schedules'),
@@ -133,7 +145,7 @@ export function CommandBar() {
         Icon: SvgLibrary,
       },
     ],
-    [t],
+    [gristPlaygroundEnabled, t],
   );
 
   useEffect(() => {

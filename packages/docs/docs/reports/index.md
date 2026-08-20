@@ -29,6 +29,7 @@ The following are available as experimental features:
 - [Balance Forecast report](../experimental/balance-forecast-report.md)
 - [Sankey report](../experimental/sankey-report.md)
 - [Monte Carlo Analysis](../experimental/monte-carlo-analysis.md)
+- [Grist playground](../experimental/grist-playground.md)
 
 ## Cash Flow Graph
 

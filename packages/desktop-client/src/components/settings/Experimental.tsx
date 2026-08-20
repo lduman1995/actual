@@ -233,6 +233,17 @@ export function ExperimentalFeatures() {
               <Trans>Monte Carlo Analysis Report</Trans>
             </FeatureToggle>
             <FeatureToggle
+              flag="gristPlayground"
+              note={
+                <Trans>
+                  Loads Grist from a third-party CDN. Budget numbers stay in
+                  your browser, and edits in Grist are not saved back to Actual.
+                </Trans>
+              }
+            >
+              <Trans>Grist playground</Trans>
+            </FeatureToggle>
+            <FeatureToggle
               flag="enableBanking"
               feedbackLink="https://github.com/actualbudget/actual/issues/7799"
             >

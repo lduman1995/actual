@@ -1,5 +1,11 @@
 // @ts-strict-ignore
-import React, { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import React, {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ComponentType } from 'react';
 
 import { styles } from '@actual-app/components/styles';
@@ -29,11 +35,13 @@ import { SheetNameProvider } from '#hooks/useSheetName';
 import { useSpreadsheet } from '#hooks/useSpreadsheet';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 
+import { getAvailableStartMonth } from './budgetViewMode';
 import { AutoSizingBudgetTable } from './DynamicBudgetTable';
 import * as envelopeBudget from './envelope/EnvelopeBudgetComponents';
 import { EnvelopeBudgetProvider } from './envelope/EnvelopeBudgetContext';
 import * as trackingBudget from './tracking/TrackingBudgetComponents';
 import { TrackingBudgetProvider } from './tracking/TrackingBudgetContext';
+import { useBudgetViewMode } from './useBudgetViewMode';
 import { prewarmAllMonths, prewarmMonth } from './util';
 
 export function Budget() {
@@ -52,6 +60,8 @@ export function Budget() {
   const [budgetType = 'envelope'] = useSyncedPref('budgetType');
   const [maxMonthsPref] = useGlobalPref('maxMonths');
   const maxMonths = maxMonthsPref || 1;
+  const [viewMode] = useBudgetViewMode();
+  const previousViewMode = useRef(viewMode);
   const [initialized, setInitialized] = useState(false);
   const { data: { grouped: categoryGroups } = { grouped: [] } } =
     useCategories();
@@ -83,6 +93,16 @@ export function Budget() {
     });
   });
   useEffect(() => loadBoundBudgets(), []);
+
+  useEffect(() => {
+    const previous = previousViewMode.current;
+    previousViewMode.current = viewMode;
+    if (previous === viewMode || viewMode !== 'available') {
+      return;
+    }
+
+    setStartMonthPref(getAvailableStartMonth(currentMonth, bounds));
+  }, [viewMode, currentMonth, bounds, setStartMonthPref]);
 
   const onMonthSelect = async (month, numDisplayed) => {
     setStartMonthPref(month);

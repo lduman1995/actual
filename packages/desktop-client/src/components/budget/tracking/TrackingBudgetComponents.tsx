@@ -18,7 +18,12 @@ import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
 import { t } from 'i18next';
 
+import type {
+  CategoryGroupMonthProps,
+  CategoryMonthProps,
+} from '#components/budget';
 import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
+import { useBudgetViewMode } from '#components/budget/useBudgetViewMode';
 import { makeAmountGrey } from '#components/budget/util';
 import { NotesButton } from '#components/NotesButton';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
@@ -31,7 +36,6 @@ import { useSheetValue } from '#hooks/useSheetValue';
 import { useUndo } from '#hooks/useUndo';
 import type { Binding, SheetFields } from '#spreadsheet';
 import { trackingBudget } from '#spreadsheet/bindings';
-import type { CategoryGroupMonthProps, CategoryMonthProps } from '..';
 
 import { BalanceMenu } from './BalanceMenu';
 import { BudgetMenu } from './BudgetMenu';
@@ -68,6 +72,8 @@ const cellStyle: CSSProperties = {
 };
 
 export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
+  const [viewMode] = useBudgetViewMode();
+
   return (
     <View
       style={{
@@ -78,17 +84,19 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
         paddingBottom: 10,
       }}
     >
-      <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
-          <Trans>Budgeted</Trans>
-        </Text>
-        <TrackingCellValue
-          binding={trackingBudget.totalBudgetedExpense}
-          type="financial"
-        >
-          {props => <CellValueText {...props} style={cellStyle} />}
-        </TrackingCellValue>
-      </View>
+      {viewMode === 'spreadsheet' && (
+        <View style={headerLabelStyle}>
+          <Text style={{ color: theme.tableHeaderText }}>
+            <Trans>Budgeted</Trans>
+          </Text>
+          <TrackingCellValue
+            binding={trackingBudget.totalBudgetedExpense}
+            type="financial"
+          >
+            {props => <CellValueText {...props} style={cellStyle} />}
+          </TrackingCellValue>
+        </View>
+      )}
       <View style={headerLabelStyle}>
         <Text style={{ color: theme.tableHeaderText }}>
           <Trans>Spent</Trans>
@@ -140,6 +148,7 @@ export const GroupMonth = memo(function GroupMonth({
   group,
 }: CategoryGroupMonthProps) {
   const { id } = group;
+  const [viewMode] = useBudgetViewMode();
 
   return (
     <View
@@ -151,16 +160,18 @@ export const GroupMonth = memo(function GroupMonth({
           : theme.budgetHeaderOtherMonth,
       }}
     >
-      <TrackingSheetCell
-        name="budgeted"
-        width="flex"
-        textAlign="right"
-        style={{ fontWeight: 600, ...styles.tnum }}
-        valueProps={{
-          binding: trackingBudget.groupBudgeted(id),
-          type: 'financial',
-        }}
-      />
+      {viewMode === 'spreadsheet' && (
+        <TrackingSheetCell
+          name="budgeted"
+          width="flex"
+          textAlign="right"
+          style={{ fontWeight: 600, ...styles.tnum }}
+          valueProps={{
+            binding: trackingBudget.groupBudgeted(id),
+            type: 'financial',
+          }}
+        />
+      )}
       <TrackingSheetCell
         name="spent"
         width="flex"
@@ -223,6 +234,8 @@ export const CategoryMonth = memo(function CategoryMonth({
     });
 
   const showScheduleIndicator = schedule && scheduleStatus;
+  const [viewMode] = useBudgetViewMode();
+  const isAvailableView = viewMode === 'available';
 
   return (
     <View
@@ -253,7 +266,7 @@ export const CategoryMonth = memo(function CategoryMonth({
     >
       <View
         style={{
-          flex: 1,
+          flex: isAvailableView ? '0 0 auto' : 1,
           flexDirection: 'row',
         }}
       >
@@ -357,52 +370,64 @@ export const CategoryMonth = memo(function CategoryMonth({
             </View>
           </>
         )}
-        <TrackingSheetCell
-          name="budget"
-          exposed={editing}
-          focused={editing}
-          width="flex"
-          onExpose={() => onEdit(category.id, month)}
-          style={{ ...(editing && { zIndex: 100 }), ...styles.tnum }}
-          textAlign="right"
-          valueStyle={{
-            cursor: 'default',
-            margin: 1,
-            padding: '0 4px',
-            borderRadius: 4,
-            ':hover': {
-              boxShadow: 'inset 0 0 0 1px ' + theme.pageTextSubdued,
-              backgroundColor: theme.budgetCurrentMonth,
-            },
-          }}
-          valueProps={{
-            binding: trackingBudget.catBudgeted(category.id),
-            type: 'financial',
-            getValueStyle: makeAmountGrey,
-            formatExpr: format.forEdit,
-            unformatExpr: format.fromEdit,
-          }}
-          inputProps={{
-            onBlur: () => {
-              onEdit(null);
-            },
-            style: {
-              backgroundColor: theme.budgetCurrentMonth,
-            },
-          }}
-          onSave={(parsedIntegerAmount: number | null) => {
-            onBudgetAction(month, 'budget-amount', {
-              category: category.id,
-              amount: parsedIntegerAmount ?? 0,
-            });
-          }}
-        />
+        {!isAvailableView && (
+          <TrackingSheetCell
+            name="budget"
+            exposed={editing}
+            focused={editing}
+            width="flex"
+            onExpose={() => onEdit(category.id, month)}
+            style={{ ...(editing && { zIndex: 100 }), ...styles.tnum }}
+            textAlign="right"
+            valueStyle={{
+              cursor: 'default',
+              margin: 1,
+              padding: '0 4px',
+              borderRadius: 4,
+              ':hover': {
+                boxShadow: 'inset 0 0 0 1px ' + theme.pageTextSubdued,
+                backgroundColor: theme.budgetCurrentMonth,
+              },
+            }}
+            valueProps={{
+              binding: trackingBudget.catBudgeted(category.id),
+              type: 'financial',
+              getValueStyle: makeAmountGrey,
+              formatExpr: format.forEdit,
+              unformatExpr: format.fromEdit,
+            }}
+            inputProps={{
+              onBlur: () => {
+                onEdit(null);
+              },
+              style: {
+                backgroundColor: theme.budgetCurrentMonth,
+              },
+            }}
+            onSave={(parsedIntegerAmount: number | null) => {
+              onBudgetAction(month, 'budget-amount', {
+                category: category.id,
+                amount: parsedIntegerAmount ?? 0,
+              });
+            }}
+          />
+        )}
       </View>
-      <Field name="spent" width="flex" style={{ textAlign: 'right' }}>
+      <Field
+        name="spent"
+        width="flex"
+        style={{
+          textAlign: 'right',
+          ...(isAvailableView
+            ? { color: theme.pageTextSubdued, fontSize: 12 }
+            : null),
+        }}
+      >
         <View
           data-testid="category-month-spent"
           onClick={() => onShowActivity(category.id, month)}
           style={{
+            cursor: 'pointer',
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: showScheduleIndicator

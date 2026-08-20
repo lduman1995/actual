@@ -14,6 +14,25 @@ Based on this, you can then choose which months to show:
 
 ![Budget months to show](/img/a-tour-of-actual/tour-budget-calendar-choose.webp)
 
+## Budget Views
+
+The top bar has two views of the same budget:
+
+- **Spreadsheet** shows Budgeted, Spent, and Balance across one or more months. This is the default, and it is the view to use when you are assigning money.
+- **Available** shows one month at a time, with each category's leftover balance as the main number and spent as secondary text. Use this for a mid-week check of what you can still spend. Switch back to Spreadsheet to change budgeted amounts.
+
+Your choice is remembered on this device.
+
+## Budget Status
+
+If the month you are looking at has problems, a strip appears above the budget table:
+
+- **Overspent categories** — a category balance is below zero. Choose **Cover** to move money from another category (or from To Budget).
+- **Overbudgeted** — you assigned more money than you have available. Choose **Cover** to pull money back from a category.
+- **Uncategorized transactions** — choose **Categorize** to finish assigning those transactions.
+
+The strip is hidden when there is nothing to fix. If more than one month is visible, it follows the current month when that month is on screen; otherwise it follows the leftmost month, and the month name is shown so you can tell which month it refers to.
+
 ## The Month header
 
 At the top of each month, you have a couple of choices in the user interface.
@@ -58,7 +77,7 @@ This is the juicy part of the user interface; this is where you work with your b
 We have three columns under a month heading: _Budgeted_, _Spent_, and _Balance_.
 
 - _Budgeted_ is how much money we allocated to this category that month.
-- The _Spent_ column displays how much we spent in a month.
+- The _Spent_ column displays how much we spent in a month. Click a spent amount to see that category's transactions for the month beside the budget table. Choose **Open in accounts** if you want the full register instead. Click the same spent amount again, or press Escape, to close the panel.
 - The _Balance_ is the difference between the _Budgeted_ and the _Spent_ columns + what was left over from the previous month (as a rule of thumb).
 
 You work with the _Budgeted_ column to manipulate your budget: You can enter a number or use a dropdown which will populate the entry based on a

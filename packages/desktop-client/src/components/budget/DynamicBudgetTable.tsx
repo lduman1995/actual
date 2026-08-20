@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useHotkeys } from 'react-hotkeys-hook';
@@ -14,7 +14,19 @@ import { useGlobalPref } from '#hooks/useGlobalPref';
 
 import { useBudgetMonthCount } from './BudgetMonthCountContext';
 import { BudgetPageHeader } from './BudgetPageHeader';
+import { BudgetStatusStrip } from './BudgetStatusStrip';
 import { BudgetTable } from './BudgetTable';
+import {
+  getBudgetMonthColumnWidth,
+  getBudgetMonthsToShow,
+} from './budgetViewMode';
+import {
+  CATEGORY_INSPECTOR_WIDTH,
+  CategoryInspector,
+} from './CategoryInspector';
+import { toggleCategoryInspector } from './toggleCategoryInspector';
+import type { CategoryInspectorTarget } from './toggleCategoryInspector';
+import { useBudgetViewMode } from './useBudgetViewMode';
 
 function getNumPossibleMonths(width: number, categoryWidth: number) {
   const estimatedTableWidth = width - categoryWidth;
@@ -49,19 +61,31 @@ const DynamicBudgetTable = ({
   monthBounds,
   onMonthSelect,
   onBudgetAction,
+  onShowActivity,
   ...props
 }: DynamicBudgetTableProps) => {
   const { setDisplayMax } = useBudgetMonthCount();
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
   const isGoalTemplatesEnabled = useFeatureFlag('goalTemplatesEnabled');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
+  const [viewMode] = useBudgetViewMode();
+  const [inspector, setInspector] = useState<CategoryInspectorTarget | null>(
+    null,
+  );
 
+  const tableAreaWidth = inspector ? width - CATEGORY_INSPECTOR_WIDTH : width;
   const numPossible = getNumPossibleMonths(
-    width,
+    tableAreaWidth,
     200 + 100 * categoryExpandedState,
   );
-  const numMonths = Math.min(numPossible, maxMonths);
-  const maxWidth = 200 + 100 * categoryExpandedState + 500 * numMonths;
+  const numMonths = getBudgetMonthsToShow(
+    viewMode,
+    Math.min(numPossible, maxMonths),
+  );
+  const maxWidth =
+    200 +
+    100 * categoryExpandedState +
+    getBudgetMonthColumnWidth(viewMode) * numMonths;
 
   useEffect(() => {
     setDisplayMax(numPossible);
@@ -138,34 +162,86 @@ const DynamicBudgetTable = ({
     [onBudgetAction, startMonth, isGoalTemplatesEnabled],
   );
 
+  useHotkeys(
+    'esc',
+    () => {
+      setInspector(null);
+    },
+    {
+      preventDefault: true,
+      scopes: ['app'],
+      enabled: inspector != null,
+    },
+    [inspector],
+  );
+
+  function handleShowActivity(id: string, month?: string) {
+    if (month == null) {
+      onShowActivity(id, month);
+      return;
+    }
+
+    // Stay on the budget page; don't restore this click as a scroll jump later.
+    sessionStorage.removeItem('budget-scroll-position');
+    setInspector(current =>
+      toggleCategoryInspector(current, { categoryId: id, month }),
+    );
+  }
+
   return (
     <View
       style={{
         width,
         height,
-        alignItems: 'center',
+        flexDirection: 'row',
         opacity: width <= 0 || height <= 0 ? 0 : 1,
       }}
     >
-      <View style={{ width: '100%', maxWidth }}>
-        <ErrorBoundary FallbackComponent={FeatureErrorFallback}>
-          <BudgetPageHeader
-            startMonth={prewarmStartMonth}
-            numMonths={numMonths}
-            monthBounds={monthBounds}
-            onMonthSelect={_onMonthSelect}
-          />
-          <BudgetTable
-            type={type}
-            prewarmStartMonth={prewarmStartMonth}
-            startMonth={startMonth}
-            numMonths={numMonths}
-            monthBounds={monthBounds}
-            onBudgetAction={onBudgetAction}
-            {...props}
-          />
-        </ErrorBoundary>
+      <View
+        style={{
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          alignItems: 'center',
+        }}
+      >
+        <View style={{ width: '100%', maxWidth, height: '100%' }}>
+          <ErrorBoundary FallbackComponent={FeatureErrorFallback}>
+            <BudgetPageHeader
+              startMonth={prewarmStartMonth}
+              numMonths={numMonths}
+              monthBounds={monthBounds}
+              onMonthSelect={_onMonthSelect}
+            />
+            <BudgetStatusStrip
+              startMonth={startMonth}
+              numMonths={numMonths}
+              budgetType={type === 'tracking' ? 'tracking' : 'envelope'}
+              onBudgetAction={onBudgetAction}
+            />
+            <BudgetTable
+              type={type}
+              prewarmStartMonth={prewarmStartMonth}
+              startMonth={startMonth}
+              numMonths={numMonths}
+              monthBounds={monthBounds}
+              onBudgetAction={onBudgetAction}
+              onShowActivity={handleShowActivity}
+              {...props}
+            />
+          </ErrorBoundary>
+        </View>
       </View>
+      {inspector && (
+        <CategoryInspector
+          categoryId={inspector.categoryId}
+          month={inspector.month}
+          onClose={() => setInspector(null)}
+          onOpenInAccounts={() => {
+            onShowActivity(inspector.categoryId, inspector.month);
+          }}
+        />
+      )}
     </View>
   );
 };
